@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Life Architect</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:system-ui,sans-serif;background:#040a14;color:#e8dfc8;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:linear-gradient(160deg,#040a14 0%,#071628 45%,#0a1f3a 75%,#040d1a 100%)}
+header{padding:14px 16px 10px;background:linear-gradient(135deg,rgba(10,25,58,.9),rgba(6,16,36,.95));border-bottom:1px solid rgba(197,160,80,.2);position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;backdrop-filter:blur(20px)}
+#ht{font-size:21px;font-weight:700;background:linear-gradient(90deg,#c5a050,#e8d48a,#c5a050);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.04em}
+#hs{font-size:9px;color:rgba(197,160,80,.5);letter-spacing:.2em;text-transform:uppercase;margin-top:2px}
+#main{flex:1;overflow-y:auto;padding:0 0 82px}
+#main::-webkit-scrollbar{width:3px}
+#main::-webkit-scrollbar-thumb{background:rgba(197,160,80,.25);border-radius:2px}
+.pad{padding:12px 14px}
+nav{display:flex;position:sticky;bottom:0;background:rgba(4,10,20,.97);border-top:1px solid rgba(197,160,80,.15);flex-shrink:0;z-index:50}
+.nb{flex:1;background:none;border:none;padding:9px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:9px;letter-spacing:.07em;text-transform:uppercase;font-family:inherit;color:rgba(197,160,80,.3)}
+.nb.on{font-weight:700}.nb .ne{font-size:18px}.nb:not(.on) .ne{filter:grayscale(1) opacity(.3)}
+.nd{width:14px;height:2px;border-radius:1px;margin-top:1px;display:none}.nb.on .nd{display:block}
+.card{background:linear-gradient(135deg,rgba(10,25,58,.7),rgba(6,18,40,.8));border-radius:16px;padding:16px;margin-bottom:10px;border:1px solid rgba(197,160,80,.15);border-top:2px solid}
+.lbl{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:10px;display:block}
+input,textarea{background:rgba(10,25,58,.6);border:1px solid rgba(197,160,80,.2);border-radius:10px;padding:10px 12px;color:#e8dfc8;font-size:14px;font-family:inherit;outline:none;width:100%;box-sizing:border-box}
+input:focus,textarea:focus{border-color:rgba(197,160,80,.45);background:rgba(10,25,58,.8)}
+input[type=range]{appearance:none;-webkit-appearance:none;height:4px;border-radius:2px;background:linear-gradient(90deg,#1e3a6e,#c5a050,#e8d48a);padding:0;border:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#c5a050,#e8d48a);cursor:pointer;box-shadow:0 0 10px rgba(197,160,80,.4)}
+input[type=time]::-webkit-calendar-picker-indicator,input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.6) sepia(1) hue-rotate(5deg) saturate(2);cursor:pointer}
+textarea{resize:vertical;min-height:70px}
+button{cursor:pointer;font-family:inherit}button:hover{opacity:.82}
+.row{display:flex;align-items:center;gap:8px}
+.hidden{display:none!important}
+.note{font-size:11px;color:rgba(197,160,80,.45);line-height:1.5;margin-bottom:10px}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.sc{border-radius:13px;padding:10px 6px;text-align:center;border:1px solid}
+.sn{font-size:24px;font-weight:700;line-height:1}
+.sl2{font-size:9px;color:rgba(197,160,80,.4);text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+.hr{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:13px;margin-bottom:7px;border:1px solid rgba(197,160,80,.12);background:rgba(10,25,58,.4);cursor:pointer;transition:all .18s}
+.hck{width:21px;height:21px;border-radius:50%;border:1.5px solid rgba(197,160,80,.3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#040a14;flex-shrink:0}
+.hexp{border-top:none;border-radius:0 0 13px 13px;padding:12px 13px;display:flex;flex-direction:column;gap:8px;margin-bottom:7px;border:1px solid;border-top:none}
+.stog{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:10px;margin-bottom:5px;cursor:pointer;border:1px solid rgba(197,160,80,.12);background:rgba(10,25,58,.3);font-size:13px;color:rgba(197,160,80,.4);transition:all .18s}
+.sdot{width:17px;height:17px;border-radius:50%;border:1.5px solid rgba(197,160,80,.3);display:flex;align-items:center;justify-content:center;font-size:9px;color:#040a14;font-weight:800;flex-shrink:0}
+.tag{display:inline-flex;padding:4px 10px;border-radius:20px;font-size:11px;cursor:pointer;margin:3px 2px;border:1px solid;transition:all .15s}
+.fpill{padding:5px 11px;border-radius:20px;border:1px solid rgba(197,160,80,.18);background:rgba(10,25,58,.4);color:rgba(197,160,80,.45);font-size:10px;font-family:inherit;cursor:pointer;transition:all .2s}
+.sep{width:1px;background:rgba(197,160,80,.15);margin:0 4px}
+.bchart{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:4px}
+.bw{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bb{width:100%;border-radius:4px 4px 0 0;min-height:2px}
+.bd{font-size:9px;color:rgba(197,160,80,.35)}
+.qcard{background:linear-gradient(135deg,rgba(10,25,58,.8),rgba(15,35,70,.7));border:1px solid rgba(197,160,80,.2);border-radius:16px;padding:22px;margin-bottom:10px;position:relative;overflow:hidden}
+.qcard::before{content:'"';position:absolute;top:-10px;right:8px;font-size:80px;opacity:.05;color:#c5a050;font-family:Georgia,serif;line-height:1}
+.qt{font-size:17px;font-style:italic;line-height:1.6;margin-bottom:10px;color:#e8dfc8;font-family:Georgia,serif}
+.qa{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#c5a050}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(197,160,80,.2),transparent);margin:4px 0 12px}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div><div id="ht">Life Architect</div><div id="hs">Your evolution, tracked</div></div>
+  <div id="ph"></div>
+</header>
+<div id="main">
+  <div id="v-today" class="pad"></div>
+  <div id="v-stats" class="pad hidden"></div>
+  <div id="v-health" class="pad hidden"></div>
+  <div id="v-journal" class="pad hidden"></div>
+  <div id="v-wisdom" class="pad hidden"></div>
+</div>
+<nav>
+  <button class="nb on" data-tab="today" data-col="#c5a050" style="color:#c5a050"><span class="ne">🌟</span><span>Today</span><div class="nd" style="background:#c5a050"></div></button>
+  <button class="nb" data-tab="stats" data-col="#e8d48a"><span class="ne">📊</span><span>Stats</span><div class="nd" style="background:#e8d48a"></div></button>
+  <button class="nb" data-tab="health" data-col="#a8c4e8"><span class="ne">💙</span><span>Health</span><div class="nd" style="background:#a8c4e8"></div></button>
+  <button class="nb" data-tab="journal" data-col="#c5a050"><span class="ne">📝</span><span>Journal</span><div class="nd" style="background:#c5a050"></div></button>
+  <button class="nb" data-tab="wisdom" data-col="#e8d48a"><span class="ne">🧠</span><span>Wisdom</span><div class="nd" style="background:#e8d48a"></div></button>
+</nav>
+</div>
+<script>
+const G1="#c5a050",G2="#e8d48a",G3="#d4af6a",B1="#3b6fc4",B2="#5a8fd4",B3="#a8c4e8",B4="#7aaed8";
+const HABITS=[{id:"meditation",l:"Meditation",e:"🧘",d:"Rewires neural pathways",t:true,c:"mind"},{id:"rowing",l:"Rowing",e:"🚣",d:"Cardiovascular strength",t:true,c:"body"},{id:"reading",l:"Reading",e:"📚",d:"Expands mental models",t:true,c:"mind"},{id:"writing",l:"Writing",e:"✍️",d:"Crystallises thought",t:true,c:"mind"},{id:"teaching",l:"Teaching",e:"🎓",d:"The best way to learn",t:true,c:"soul"},{id:"new_thing",l:"Something New",e:"✨",d:"Novelty = neuroplasticity",t:true,c:"soul"},{id:"eating",l:"Eating Healthy",e:"🥗",d:"Gut-brain axis",t:false,c:"body"}];
+const CAT={mind:{col:B2,bg:"rgba(90,143,212,.12)",bd:"rgba(90,143,212,.35)"},body:{col:B3,bg:"rgba(168,196,232,.12)",bd:"rgba(168,196,232,.35)"},soul:{col:G1,bg:"rgba(197,160,80,.1)",bd:"rgba(197,160,80,.3)"}};
+const AM_SKIN=["Cleanser","Toner / Essence","Vitamin C","Moisturiser","SPF ☀️"];
+const PM_SKIN=["Double Cleanse","Exfoliant","Serum / Retinol","Eye Cream","Night Moisturiser"];
+const SKIN_C=["✨ Glowing","😊 Clear","💧 Dry","🫙 Oily","🔀 Combo","🔴 Breakout","😤 Sensitive","😐 Meh"];
+const GLIMMERS=["☀️ Sunshine","☕ Coffee","🌿 Nature","😂 Laughed","🎵 Music","🤝 Kind words","🌸 Beauty","🐾 Animal","💡 Insight","🌊 Water","🕯️ Candlelight","🌙 Moonrise"];
+const MOOD_L=["","Struggling","Low","Tired","Okay-ish","Neutral","Good","Pretty Good","Great","Excellent","Radiant"];
+const ACCENTS=[G1,B2,G2,B3,G3,B4,G1,B1];
+const QUOTES=[{t:"Until you make the unconscious conscious, it will direct your life and you will call it fate.",a:"Carl Jung",g:"psychology"},{t:"You do not rise to the level of your goals. You fall to the level of your systems.",a:"James Clear",g:"habits"},{t:"Neurons that fire together, wire together.",a:"Donald Hebb",g:"neuroscience"},{t:"The brain is not fixed. It changes in response to experience and attention.",a:"Andrew Huberman",g:"neuroscience"},{t:"Your body is your unconscious mind. It can be changed by the thoughts we think.",a:"Candace Pert",g:"mind-body"},{t:"Sleep is the single most effective thing we can do to reset our brain and body health each day.",a:"Matthew Walker",g:"body"},{t:"Dreams are the royal road to the unconscious.",a:"Sigmund Freud",g:"dreams"},{t:"Who looks outside, dreams. Who looks inside, awakes.",a:"Carl Jung",g:"dreams"},{t:"Neuroplasticity means the brain you have today is not the brain you must keep tomorrow.",a:"Joe Dispenza",g:"neuroscience"},{t:"Gratitude is not only the greatest of virtues, but the parent of all others.",a:"Cicero",g:"gratitude"},{t:"Glimmers are micro-moments of joy that signal safety to your nervous system.",a:"Deb Dana",g:"glimmers"},{t:"Your skin is a mirror of your internal health. Nourish from within and without.",a:"Integrative Medicine",g:"skin"},{t:"Ritual is the antidote to chaos. A skincare routine is a promise you keep to yourself.",a:"Beauty Wisdom",g:"skin"},{t:"To teach is to learn twice.",a:"Joseph Joubert",g:"teaching"},{t:"Small habits make a big difference. Consistency over intensity.",a:"James Clear",g:"habits"},{t:"You are not your thoughts. You are the awareness behind them.",a:"Eckhart Tolle",g:"consciousness"},{t:"The privilege of a lifetime is to become who you truly are.",a:"Carl Jung",g:"identity"},{t:"What you think, you become. What you feel, you attract.",a:"Buddha",g:"mindset"},{t:"If you want a new outcome, break the habit of being yourself.",a:"Joe Dispenza",g:"identity"},{t:"We are what we repeatedly do. Excellence is not an act, but a habit.",a:"Aristotle",g:"habits"},{t:"Writing is thinking on paper.",a:"William Zinsser",g:"writing"},{t:"The cave you fear to enter holds the treasure you seek.",a:"Joseph Campbell",g:"courage"}];
+const PQ={menstrual:[{t:"Rest is not idleness. It is the space where insight is born.",a:"Life Wisdom"},{t:"The quieter you become, the more you are able to hear.",a:"Rumi"}],follicular:[{t:"Energy is rising. New synaptic connections forming. This is your season to begin.",a:"Cycle Intelligence"},{t:"With rising estrogen comes rising creativity. Plant your seeds now.",a:"Alisa Vitti"}],ovulatory:[{t:"You are at your most magnetic, most powerful. Use it.",a:"Alisa Vitti"},{t:"Your summer has arrived. Bloom unapologetically.",a:"Cycle Intelligence"}],luteal:[{t:"Your inner critic is loud in the luteal phase. It is also often right.",a:"Cycle Intelligence"},{t:"Progesterone calls you inward. That is where your real power lives.",a:"Cycle Intelligence"}]};
+const K="la10";
+const ld=k=>{try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):null}catch{return null}};
+const sv=(k,v)=>{try{localStorage.setItem(K+k,JSON.stringify(v))}catch{}};
+const gd=()=>new Date().toISOString().split("T")[0];
+const TK=gd();
+let H=ld("h")||[],WL=ld("w")||[],JJ=ld("j")||[],CS=ld("c")||null,QF="all";
+const ed=()=>({wakeTime:"",dreams:{r:null,d:""},habits:Object.fromEntries(HABITS.map(h=>[h.id,{done:false,dur:"",notes:""}])),mood:5,glimmers:[],gratitude:[],alcohol:0,cigarettes:0,notes:"",skin:{am:Object.fromEntries(AM_SKIN.map((_,i)=>["a"+i,false])),pm:Object.fromEntries(PM_SKIN.map((_,i)=>["p"+i,false])),cond:"",water:0,notes:""}});
+let T=ld("t"+TK)||ed();
+const st=()=>sv("t"+TK,T);
+const ac=i=>ACCENTS[i%ACCENTS.length];
+const gph=()=>{if(!CS)return null;const day=(Math.floor((new Date()-new Date(CS))/86400000)%28)+1;if(day<=5)return{p:"menstrual",day,n:"Menstrual",th:"Rest & Reflection",col:"#c5a050",e:"🌑"};if(day<=13)return{p:"follicular",day,n:"Follicular",th:"Rising Energy",col:"#5a8fd4",e:"🌒"};if(day<=17)return{p:"ovulatory",day,n:"Ovulatory",th:"Peak Power",col:"#e8d48a",e:"🌕"};return{p:"luteal",day,n:"Luteal",th:"Inner Wisdom",col:"#a8c4e8",e:"🌖"}};
+const gs=id=>{const all=[...H,{date:TK,...T}].sort((a,b)=>b.date.localeCompare(a.date));let s=0,c=new Date();for(const e of all){const d=Math.floor((c-new Date(e.date))/86400000),done=e.habits?.[id]?.done??e.habits?.[id];if(d<=1&&done){s++;c=new Date(e.date);}else if(d>1)break;}return s};
+const ci=gph();
+const dv=(c,h,s)=>{const e=document.createElement("div");if(c)e.className=c;if(h)e.innerHTML=h;if(s)e.style.cssText=s;return e};
+const mk=(t,c,h,s)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;if(s)e.style.cssText=s;return e};
+const rPh=()=>{const p=document.getElementById("ph");if(ci)p.innerHTML=`<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;background:${ci.col}18;border:1px solid ${ci.col}45;color:${ci.col};font-size:10px;font-weight:600;letter-spacing:.05em">${ci.e} ${ci.n} · ${ci.day}</span>`;else p.innerHTML='<span style="font-size:10px;color:rgba(197,160,80,.35)">Set cycle in Health</span>';};
+const showTab=id=>{document.querySelectorAll("#main>div").forEach(v=>v.classList.add("hidden"));document.getElementById("v-"+id).classList.remove("hidden");document.querySelectorAll(".nb").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);b.style.color=on?b.dataset.col:"rgba(197,160,80,.3)";});if(id==="today")rT();else if(id==="stats")rS();else if(id==="health")rH();else if(id==="journal")rJ();else if(id==="wisdom")rW();};
+document.querySelectorAll(".nb").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+const goldBtn=(txt,extra)=>`border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#8b6914,${G1},${G2});color:#040a14;${extra||""}`;
+const blueBtn=(txt,extra)=>`border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;background:linear-gradient(135deg,#1e3a6e,${B1},${B2});color:#e8dfc8;${extra||""}`;
+const rT=()=>{
+const v=document.getElementById("v-today");v.innerHTML="";
+const done=Object.values(T.habits).filter(h=>h?.done).length;
+const avgM=H.length?(H.reduce((s,e)=>s+(e.mood||5),0)/H.length).toFixed(1):"—";
+const idx=Math.floor(Date.now()/86400000);
+const q=ci?{...PQ[ci.p][idx%PQ[ci.p].length],cyc:true}:QUOTES[idx%QUOTES.length];
+// Quote
+const qc=dv("qcard");qc.innerHTML=(ci?`<div style="display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;background:${ci.col}18;border:1px solid ${ci.col}45;color:${ci.col};font-size:10px;font-weight:600;margin-bottom:12px;letter-spacing:.05em">${ci.e} ${ci.th}</div>`:"")
++`<p class="qt">"${q.t}"</p><p class="qa">— ${q.a||""}</p>`;v.appendChild(qc);
+// Stats
+const sg=dv("sgrid");
+[{n:done,l:"Done",col:G1},{n:Math.round((done/HABITS.length)*100)+"%",l:"Complete",col:G2},{n:H.length,l:"Days",col:B3},{n:avgM,l:"Avg Mood",col:B2}].forEach(s=>{sg.insertAdjacentHTML("beforeend",`<div class="sc" style="background:${s.col}12;border-color:${s.col}28"><div class="sn" style="color:${s.col}">${s.n}</div><div class="sl2">${s.l}</div></div>`);});v.appendChild(sg);
+// Morning
+const mc=dv("card","","border-top-color:"+G1);
+mc.innerHTML=`<span class="lbl" style="color:${G1}">🌅 Morning</span><div style="margin-bottom:14px"><div class="note">What time did you wake up?</div><div class="row"><input type="time" id="wt" value="${T.wakeTime||""}"><span id="wlbl" style="font-size:13px;font-weight:600;color:${G2}"></span></div></div><div><div class="note">Do you remember your dreams?</div><div class="row" style="margin-bottom:8px"><button id="dy" style="padding:6px 16px;border-radius:20px;border:1px solid ${B2}50;background:${T.dreams.r===true?B2+"22":"transparent"};color:${B2};cursor:pointer;font-weight:600;font-size:13px">✨ Yes</button><button id="dn" style="padding:6px 16px;border-radius:20px;border:1px solid ${B3}40;background:${T.dreams.r===false?B3+"18":"transparent"};color:${B3};cursor:pointer;font-weight:600;font-size:13px">💤 No</button></div><div id="dbox" class="${T.dreams.r===true?"":"hidden"}"><textarea id="dd" placeholder="Symbols, feelings, people, places, colours...">${T.dreams.d||""}</textarea></div></div>`;
+v.appendChild(mc);
+const uwl=()=>{const lb=document.getElementById("wlbl");if(!lb||!T.wakeTime){if(lb)lb.textContent="";return;}const h=parseInt(T.wakeTime);lb.textContent=h<6?"🌙 Very early":h<7?"🌟 Early riser":h<8?"🌤 Good start":h<9?"☁️ Gentle morning":"💤 Late rise";};uwl();
+document.getElementById("wt").addEventListener("change",e=>{T.wakeTime=e.target.value;uwl();st();});
+document.getElementById("dy").addEventListener("click",()=>{T.dreams.r=true;document.getElementById("dbox").classList.remove("hidden");document.getElementById("dy").style.background=B2+"22";document.getElementById("dn").style.background="transparent";st();});
+document.getElementById("dn").addEventListener("click",()=>{T.dreams.r=false;T.dreams.d="";document.getElementById("dbox").classList.add("hidden");document.getElementById("dn").style.background=B3+"18";document.getElementById("dy").style.background="transparent";st();});
+document.getElementById("dd").addEventListener("input",e=>{T.dreams.d=e.target.value;st();});
+// Habits
+const hc=dv("card","","border-top-color:"+G1);
+hc.innerHTML=`<span class="lbl" style="color:${G1}">Today's Habits</span><div class="divider"></div>`;
+HABITS.forEach(h=>{
+const done2=T.habits[h.id]?.done||false,dur=T.habits[h.id]?.dur||"",hn=T.habits[h.id]?.notes||"";const str=gs(h.id);const cc=CAT[h.c];
+const row=dv("hr");if(done2){row.style.background=cc.bg;row.style.borderColor=cc.bd;row.style.borderRadius="13px 13px 0 0";row.style.borderBottom="none";}
+row.innerHTML=`<div class="hck" style="${done2?"background:"+cc.col+";border-color:"+cc.col:""}">${done2?"✓":""}</div><span style="font-size:18px">${h.e}</span><div style="flex:1"><div style="font-size:14px;font-weight:500;color:${done2?"#e8dfc8":"rgba(197,160,80,.4)"};letter-spacing:.01em">${h.l}</div><div style="font-size:11px;color:rgba(168,196,232,.3);margin-top:1px">${h.d}</div></div>${str>1?`<span style="font-size:11px;color:${G2};font-weight:700">🔥${str}</span>`:""}`;
+row.addEventListener("click",()=>{T.habits[h.id].done=!T.habits[h.id].done;st();rT();});hc.appendChild(row);
+if(done2){const exp=dv("hexp","","background:"+cc.col+"0d;border-color:"+cc.col+"30");
+if(h.t){const dr=dv("","","display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px");dr.insertAdjacentHTML("beforeend",`<span style='font-size:11px;color:rgba(197,160,80,.4)'>⏱</span>`);const di=document.createElement("input");di.type="number";di.placeholder="min";di.value=dur;di.style.cssText="width:65px;padding:5px 8px;font-size:13px;text-align:center";di.addEventListener("change",e=>{T.habits[h.id].dur=e.target.value;st();});dr.appendChild(di);[10,15,20,30,45,60,90].forEach(m=>{const pb=mk("button","",""+m,`padding:5px 8px;border-radius:7px;border:none;font-size:11px;background:${dur===String(m)?cc.col:"rgba(10,25,58,.6)"};color:${dur===String(m)?"#040a14":"rgba(197,160,80,.4)"};font-weight:${dur===String(m)?700:400};border:1px solid ${dur===String(m)?cc.col:"rgba(197,160,80,.15)"}`);pb.addEventListener("click",()=>{T.habits[h.id].dur=String(m);st();rT();});dr.appendChild(pb);});dr.insertAdjacentHTML("beforeend",`<span style='font-size:11px;color:rgba(197,160,80,.3)'>min</span>`);exp.appendChild(dr);}
+const nt=document.createElement("textarea");nt.placeholder="Reflection / notes for this session...";nt.value=hn;nt.style.cssText="min-height:52px;font-size:13px;padding:8px 10px";nt.addEventListener("input",e=>{T.habits[h.id].notes=e.target.value;st();});exp.appendChild(nt);hc.appendChild(exp);}
+});v.appendChild(hc);
+// Skincare
+const amD=AM_SKIN.filter((_,i)=>T.skin.am["a"+i]).length,pmD=PM_SKIN.filter((_,i)=>T.skin.pm["p"+i]).length;
+const sk=dv("card","","border-top-color:"+B3);
+sk.innerHTML=`<div class="row" style="margin-bottom:4px"><span class="lbl" style="color:${B3};margin:0;flex:1">🫧 Skincare</span><span style="font-size:11px;padding:2px 8px;border-radius:20px;background:${G1}15;color:${G1};font-weight:600;border:1px solid ${G1}30">${amD}/${AM_SKIN.length} AM</span>&nbsp;<span style="font-size:11px;padding:2px 8px;border-radius:20px;background:${B2}15;color:${B2};font-weight:600;border:1px solid ${B2}30">${pmD}/${PM_SKIN.length} PM</span></div><div class="divider"></div>`;
+const sc2=dv("","","display:flex;gap:10px");
+["am","pm"].forEach(side=>{const arr=side==="am"?AM_SKIN:PM_SKIN;const hcol=side==="am"?G1:B2;const d=dv("");d.insertAdjacentHTML("beforeend",`<div style="font-size:10px;color:${hcol};letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px">${side==="am"?"☀️ AM":"🌙 PM"}</div>`);arr.forEach((s,i)=>{const k=side[0]+i;const on=T.skin[side][k];const t=dv("stog",`<div class="sdot" style="${on?"background:"+hcol+";border-color:"+hcol:""}">${on?"✓":""}</div>${s}`);if(on){t.style.background=`${hcol}12`;t.style.borderColor=`${hcol}35`;t.style.color="#e8dfc8";}t.addEventListener("click",()=>{T.skin[side][k]=!T.skin[side][k];st();rT();});d.appendChild(t);});sc2.appendChild(d);});
+sk.appendChild(sc2);
+sk.insertAdjacentHTML("beforeend",`<div style='font-size:11px;color:rgba(197,160,80,.4);margin:12px 0 7px;letter-spacing:.05em'>Skin condition today</div>`);
+const cp=dv("","","display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px");SKIN_C.forEach(c=>{const a=T.skin.cond===c;const p=mk("button","tag",""+c,`color:${a?G2:"rgba(197,160,80,.4)"};border-color:${a?G1+"60":"rgba(197,160,80,.15)"};background:${a?G1+"18":"transparent"}`);p.addEventListener("click",()=>{T.skin.cond=T.skin.cond===c?"":c;st();rT();});cp.appendChild(p);});sk.appendChild(cp);
+const wc=T.skin.water>=8?B2:T.skin.water>=5?G1:"rgba(197,160,80,.35)";
+sk.insertAdjacentHTML("beforeend",`<div class="row" style="margin-bottom:10px"><span style="font-size:12px;color:rgba(168,196,232,.45)">💧 Water</span><button id="wm" style="width:28px;height:28px;border-radius:50%;border:1px solid rgba(197,160,80,.2);background:rgba(10,25,58,.5);color:${G1};font-size:16px">−</button><span style="font-size:24px;font-weight:700;color:${wc};min-width:28px;text-align:center">${T.skin.water}</span><button id="wp" style="width:28px;height:28px;border-radius:50%;border:1px solid ${wc}50;background:${wc}15;color:${wc};font-size:16px">+</button><span style="font-size:11px;color:rgba(168,196,232,.35)">glasses${T.skin.water>=8?" ✓":""}</span></div>`);
+const sn=document.createElement("textarea");sn.placeholder="Skin notes — new product, reaction, anything...";sn.value=T.skin.notes||"";sn.style.cssText="font-size:13px";sn.addEventListener("input",e=>{T.skin.notes=e.target.value;st();});sk.appendChild(sn);v.appendChild(sk);
+document.getElementById("wm").addEventListener("click",()=>{if(T.skin.water>0){T.skin.water--;st();rT();}});
+document.getElementById("wp").addEventListener("click",()=>{T.skin.water++;st();rT();});
+// Mood
+const moc=dv("card","","border-top-color:"+B2);
+moc.innerHTML=`<span class="lbl" style="color:${B2}">Mood · <span id="mn">${T.mood}</span>/10</span><div class="row" style="gap:10px;margin-bottom:8px"><span style="font-size:18px">😔</span><input type="range" id="ms" min="1" max="10" value="${T.mood}" style="flex:1"><span style="font-size:18px">🌟</span></div><div id="mlbl" style="text-align:center;font-size:17px;font-weight:600;color:${B2};font-family:Georgia,serif">${MOOD_L[T.mood]}</div>`;v.appendChild(moc);
+document.getElementById("ms").addEventListener("input",e=>{T.mood=parseInt(e.target.value);document.getElementById("mn").textContent=T.mood;document.getElementById("mlbl").textContent=MOOD_L[T.mood];st();});
+// Glimmers
+const glc=dv("card","","border-top-color:"+G2);glc.innerHTML=`<span class="lbl" style="color:${G2}">✨ Glimmers</span><p class="note">Micro-moments of joy that signal safety to your nervous system.</p>`;
+const gp2=dv("","","display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px");GLIMMERS.forEach(g=>{const pb=mk("button","tag",""+g,`color:${G1};border-color:${G1}35;background:${G1}0d`);pb.addEventListener("click",()=>{T.glimmers.push(g);st();rGl(glc);});gp2.appendChild(pb);});glc.appendChild(gp2);
+const gi=dv("","","display:flex;gap:8px;margin-bottom:10px");const gii=document.createElement("input");gii.placeholder="Or type your own glimmer...";gii.style.flex="1";
+const gadd=mk("button","","+"," padding:9px 13px;border-radius:10px;"+goldBtn());gadd.addEventListener("click",()=>{const g=gii.value.trim();if(g){T.glimmers.push(g);gii.value="";st();rGl(glc);}});gii.addEventListener("keydown",e=>{if(e.key==="Enter")gadd.click();});gi.appendChild(gii);gi.appendChild(gadd);glc.appendChild(gi);rGl(glc);v.appendChild(glc);
+// Gratitude
+const grc=dv("card","","border-top-color:"+B3);grc.innerHTML=`<span class="lbl" style="color:${B3}">🙏 Gratitude</span><p class="note">Even the smallest things count. The warmth of your bed. That first coffee.</p>`;
+const gri=dv("","","display:flex;gap:8px;margin-bottom:10px");const grii=document.createElement("input");grii.placeholder="I am grateful for...";grii.style.flex="1";
+const gradd=mk("button","","+"," padding:9px 13px;border-radius:10px;"+blueBtn());gradd.addEventListener("click",()=>{const g=grii.value.trim();if(g){T.gratitude.push(g);grii.value="";st();rGr(grc);}});grii.addEventListener("keydown",e=>{if(e.key==="Enter")gradd.click();});gri.appendChild(grii);gri.appendChild(gradd);grc.appendChild(gri);rGr(grc);v.appendChild(grc);
+// Consumption
+const coc=dv("card","","border-top-color:"+G3);coc.innerHTML=`<span class="lbl" style="color:${G3}">Consumption Log</span>`;
+const cor=dv("","","display:flex;justify-content:space-around;padding:6px 0");
+const mkC=(lbl,key)=>{const col=T[key]===0?B2:T[key]<=2?G1:"#c06060";const d=dv("","","display:flex;flex-direction:column;align-items:center;gap:6px");d.insertAdjacentHTML("beforeend",`<div style="font-size:10px;color:rgba(197,160,80,.4);text-transform:uppercase;letter-spacing:.08em;text-align:center">${lbl}</div><div style="display:flex;align-items:center;gap:10px"><button data-k="${key}" data-d="-1" style="width:28px;height:28px;border-radius:50%;border:1px solid rgba(197,160,80,.2);background:rgba(10,25,58,.5);color:${G1};font-size:16px">−</button><span style="font-size:26px;font-weight:700;color:${col};min-width:28px;text-align:center">${T[key]}</span><button data-k="${key}" data-d="1" style="width:28px;height:28px;border-radius:50%;border:1px solid ${col}45;background:${col}12;color:${col};font-size:16px">+</button></div>`);d.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{T[b.dataset.k]=Math.max(0,T[b.dataset.k]+parseInt(b.dataset.d));st();rT();}));return d;};
+cor.appendChild(mkC("🍷 Alcohol","alcohol"));cor.insertAdjacentHTML("beforeend","<div class='sep'></div>");cor.appendChild(mkC("🚬 Cigarettes","cigarettes"));coc.appendChild(cor);
+if(T.alcohol>0||T.cigarettes>0)coc.insertAdjacentHTML("beforeend",`<div style="margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(10,25,58,.5);border:1px solid rgba(197,160,80,.12);font-size:11px;color:rgba(168,196,232,.45);line-height:1.6">${T.alcohol>2?"💧 Alcohol disrupts REM sleep and skin hydration. ":""}${T.cigarettes>0?"🌿 Each cig-free hour restores collagen and dopamine.":""}</div>`);v.appendChild(coc);
+// Reflection
+const rc2=dv("card","","border-top-color:"+B1);rc2.innerHTML=`<span class="lbl" style="color:${B2}">Daily Reflection</span>`;const rt=document.createElement("textarea");rt.placeholder="Wins, lessons, patterns, insights...";rt.value=T.notes||"";rt.addEventListener("input",e=>{T.notes=e.target.value;st();});rc2.appendChild(rt);v.appendChild(rc2);
+// Save button
+const sb=mk("button","","Save Today's Entry",`width:100%;padding:13px;border-radius:14px;letter-spacing:.04em;box-shadow:0 4px 20px rgba(197,160,80,.2);margin-top:4px;${goldBtn()}`);
+sb.addEventListener("click",()=>{H=[...H.filter(e=>e.date!==TK),{date:TK,...T}];sv("h",H);sb.textContent="✓ Saved";sb.style.background="linear-gradient(135deg,#1e3a6e,#3b6fc4,#5a8fd4)";sb.style.color="#e8dfc8";setTimeout(()=>{sb.textContent="Save Today's Entry";sb.style.background=`linear-gradient(135deg,#8b6914,${G1},${G2})`;sb.style.color="#040a14";},2500);});v.appendChild(sb);
+};
+const rGl=(p)=>{let ex=p.querySelector(".glt");if(ex)ex.remove();if(!T.glimmers.length)return;const d=dv("glt","","display:flex;flex-wrap:wrap;gap:5px");T.glimmers.forEach((g,i)=>{const t=mk("span","tag",""+g+" ×",`color:${G1};border-color:${G1}35;background:${G1}10`);t.addEventListener("click",()=>{T.glimmers.splice(i,1);st();rGl(p);});d.appendChild(t);});p.appendChild(d);};
+const rGr=(p)=>{let ex=p.querySelector(".grl");if(ex)ex.remove();if(!T.gratitude.length)return;const d=dv("grl","","display:flex;flex-direction:column;gap:5px");T.gratitude.forEach((g,i)=>{const t=dv("",`<span style='color:${B3}'>✦</span> ${g} <span style='float:right;opacity:.4'>×</span>`,"padding:8px 12px;border-radius:10px;background:rgba(10,25,58,.5);border:1px solid rgba(90,143,212,.2);cursor:pointer;font-size:13px;color:#e8dfc8");t.addEventListener("click",()=>{T.gratitude.splice(i,1);st();rGr(p);});d.appendChild(t);});p.appendChild(d);};
+const rS=()=>{const v=document.getElementById("v-stats");v.innerHTML=`<h2 style="font-size:20px;font-weight:700;font-family:Georgia,serif;background:linear-gradient(90deg,${G1},${G2});-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px">Your Progress</h2><p style="font-size:12px;color:rgba(197,160,80,.4);margin-bottom:14px">${H.length} days tracked</p>`;
+const full=[...H,{date:TK,...T}];
+const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const k=d.toISOString().split("T")[0];const e=k===TK?T:H.find(x=>x.date===k);return{day:d.toLocaleDateString("en",{weekday:"short"}),count:e?Object.values(e.habits||{}).filter(h=>h?.done??h).length:0,mood:e?.mood||0};});
+const hc=dv("card","","border-top-color:"+G1);hc.innerHTML=`<span class="lbl" style="color:${G1}">Habits — Last 7 Days</span>`;const bc=dv("bchart");days.forEach(d=>{const pct=HABITS.length?(d.count/HABITS.length)*100:0;const w=dv("bw");w.innerHTML=`<div class="bb" style="height:${Math.max(pct,2)}%;background:linear-gradient(180deg,${G1},${G2})"></div><div class="bd">${d.day}</div>`;bc.appendChild(w);});hc.appendChild(bc);v.appendChild(hc);
+if(H.length>1){const mc2=dv("card","","border-top-color:"+B2);mc2.innerHTML=`<span class="lbl" style="color:${B2}">Mood Trend</span>`;const mb=dv("bchart");days.forEach(d=>{const w=dv("bw");w.innerHTML=`<div class="bb" style="height:${d.mood*10}%;background:linear-gradient(180deg,${B2},${B3})"></div><div class="bd">${d.day}</div>`;mb.appendChild(w);});mc2.appendChild(mb);v.appendChild(mc2);}
+const sc3=dv("card","","border-top-color:"+G2);sc3.innerHTML=`<span class="lbl" style="color:${G2}">Streaks 🔥</span>`;
+HABITS.forEach(h=>{const str=gs(h.id);const d2=full.filter(e=>e.habits?.[h.id]?.done??e.habits?.[h.id]).length;const pct=full.length?Math.round((d2/full.length)*100):0;const cc=CAT[h.c];sc3.insertAdjacentHTML("beforeend",`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font-size:17px;width:22px">${h.e}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:13px;color:#e8dfc8">${h.l}</span><span style="font-size:11px;color:rgba(197,160,80,.4)">${pct}% <span style="color:${G2};font-weight:700">${str}🔥</span></span></div><div style="height:3px;border-radius:2px;background:rgba(197,160,80,.1)"><div style="height:100%;width:${Math.min(100,(str/30)*100)}%;background:linear-gradient(90deg,${cc.col},${G1});border-radius:2px"></div></div></div></div>`);});v.appendChild(sc3);
+if(full.length>1){const rc=dv("card","","border-top-color:"+B3);rc.innerHTML=`<span class="lbl" style="color:${B3}">Habit Balance</span>`;HABITS.forEach(h=>{const d2=full.filter(e=>e.habits?.[h.id]?.done??e.habits?.[h.id]).length;const pct=full.length?Math.round((d2/full.length)*100):0;rc.insertAdjacentHTML("beforeend",`<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="font-size:15px;width:20px">${h.e}</span><div style="flex:1;height:6px;border-radius:3px;background:rgba(197,160,80,.08)"><div style="width:${pct}%;height:100%;border-radius:3px;background:${CAT[h.c].col}"></div></div><span style="font-size:11px;color:rgba(197,160,80,.35);width:32px;text-align:right">${pct}%</span></div>`);});v.appendChild(rc);}};
+const rH=()=>{const v=document.getElementById("v-health");v.innerHTML=`<h2 style="font-size:20px;font-weight:700;font-family:Georgia,serif;background:linear-gradient(90deg,${B2},${B3});-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px">Body Intelligence</h2>`;
+const phcol=ci?.col||G1;const cyc=dv("card","","border-top-color:"+phcol);
+cyc.innerHTML=`<span class="lbl" style="color:${phcol}">Cycle Tracker</span>${ci?`<div style="background:${ci.col}10;border:1px solid ${ci.col}30;border-radius:13px;padding:14px;margin-bottom:14px"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:26px">${ci.e}</span><div><div style="font-size:17px;font-weight:600;color:${ci.col};font-family:Georgia,serif">${ci.n} Phase</div><div style="font-size:11px;color:rgba(197,160,80,.4);margin-top:2px">Day ${ci.day} · ${ci.th}</div></div></div><p style="font-size:13px;font-style:italic;color:rgba(232,223,200,.65);margin-top:10px;line-height:1.55;font-family:Georgia,serif">"${PQ[ci.p][0].t}"</p></div>`:""}<div style="font-size:10px;color:rgba(197,160,80,.4);letter-spacing:.12em;text-transform:uppercase;margin-bottom:7px">Last Period Start Date</div><div class="row"><input type="date" id="ci2" value="${CS||""}"><button id="cs2" style="padding:9px 16px;border-radius:10px;${goldBtn()}">Set</button></div>`;v.appendChild(cyc);
+document.getElementById("cs2").addEventListener("click",()=>{CS=document.getElementById("ci2").value;sv("c",CS);rH();rPh();});
+const wc2=dv("card","","border-top-color:"+G3);wc2.innerHTML=`<span class="lbl" style="color:${G3}">Weight Log</span><div class="row" style="margin-bottom:12px"><input type="number" id="wi" placeholder="kg today" style="flex:1"><button id="ws" style="padding:9px 16px;border-radius:10px;${goldBtn()}">Log</button></div>`;
+if(WL.length>0){const wl2=dv("","","display:flex;flex-wrap:wrap;gap:6px");WL.slice(-6).reverse().forEach(e=>{wl2.insertAdjacentHTML("beforeend",`<div style="padding:4px 9px;background:${G1}10;border:1px solid ${G1}25;border-radius:8px;font-size:11px"><span style="color:${G1};font-weight:600">${e.weight}kg</span> <span style="color:rgba(197,160,80,.35)">${e.date.slice(5)}</span></div>`);});wc2.appendChild(wl2);}v.appendChild(wc2);
+document.getElementById("ws").addEventListener("click",()=>{const w=parseFloat(document.getElementById("wi").value);if(!w)return;WL=[...WL.filter(e=>e.date!==TK),{date:TK,weight:w}].sort((a,b)=>a.date.localeCompare(b.date));sv("w",WL);document.getElementById("wi").value="";rH();});};
+const rJ=()=>{const v=document.getElementById("v-journal");v.innerHTML=`<h2 style="font-size:20px;font-weight:700;font-family:Georgia,serif;background:linear-gradient(90deg,${G1},${B3});-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px">Learning Journal</h2>`;
+const fc=dv("card","","border-top-color:"+B2);fc.innerHTML=`<span class="lbl" style="color:${B2}">New Insight</span><input id="js" placeholder="Source (Masterclass, Book, Teacher...)" style="margin-bottom:8px"><textarea id="ji" placeholder="What did you learn? What shifted in your thinking?" style="margin-bottom:8px"></textarea><input id="jt" placeholder="Tags (neuroscience, rowing, skincare...)" style="margin-bottom:12px">`;
+const jb=mk("button","","Save Insight",`width:100%;padding:11px;border-radius:12px;${blueBtn()}`);jb.addEventListener("click",()=>{const ins=document.getElementById("ji").value.trim();if(!ins)return;JJ=[{id:Date.now(),date:TK,src:document.getElementById("js").value,ins,tags:document.getElementById("jt").value},...JJ];sv("j",JJ);rJ();});fc.appendChild(jb);v.appendChild(fc);
+if(!JJ.length){v.insertAdjacentHTML("beforeend",`<div style='text-align:center;padding:28px;color:rgba(197,160,80,.3)'><div style='font-size:36px;margin-bottom:10px'>📖</div><p style='font-family:Georgia,serif;font-size:16px'>Your learning library is empty.<br>Start adding insights.</p></div>`);return;}
+JJ.forEach((j,i)=>{const jc=dv("card","","border-top-color:"+ac(i));jc.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:7px"><span style="font-size:11px;color:${ac(i)};font-weight:600;letter-spacing:.04em">${j.src||"Personal Note"}</span><span style="font-size:10px;color:rgba(197,160,80,.3)">${j.date}</span></div><p style="font-size:14px;line-height:1.65;color:#e8dfc8">${j.ins}</p>${j.tags?`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:5px">${j.tags.split(",").map(t=>`<span style="padding:2px 8px;border-radius:20px;background:rgba(10,25,58,.6);border:1px solid rgba(197,160,80,.18);font-size:9px;color:rgba(197,160,80,.5);letter-spacing:.06em">${t.trim()}</span>`).join("")}</div>`:""}`;v.appendChild(jc);});};
+const rW=()=>{const v=document.getElementById("v-wisdom");v.innerHTML=`<h2 style="font-size:20px;font-weight:700;font-family:Georgia,serif;background:linear-gradient(90deg,${G2},${B3});-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px">Wisdom Library</h2>`;
+const tags=["all","neuroscience","habits","psychology","mind-body","dreams","skin","gratitude","identity","growth"];
+const fp=dv("","","display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px");tags.forEach((f,i)=>{const p=mk("button","fpill",""+f,"");if(QF===f){p.style.color=ac(i);p.style.borderColor=ac(i)+"45";p.style.background=ac(i)+"14";p.style.fontWeight=700;}p.addEventListener("click",()=>{QF=f;rW();});fp.appendChild(p);});v.appendChild(fp);
+if(ci&&QF==="all"){const ph=dv("");ph.insertAdjacentHTML("beforeend",`<div style="font-size:10px;color:${ci.col};letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px">${ci.e} For Your ${ci.n} Phase</div>`);PQ[ci.p].forEach(q=>{ph.insertAdjacentHTML("beforeend",`<div class="qcard" style="border-color:${ci.col}25"><p class="qt">"${q.t}"</p><p class="qa" style="color:${ci.col}">— ${q.a}</p></div>`);});v.appendChild(ph);}
+QUOTES.filter(q=>QF==="all"||q.g===QF).forEach((q,i)=>{const qc=dv("qcard","","border-top:2px solid "+ac(i));qc.innerHTML=`<div style="font-size:9px;color:rgba(197,160,80,.3);letter-spacing:.13em;text-transform:uppercase;margin-bottom:7px">${q.g}</div><p class="qt">"${q.t}"</p><p class="qa" style="color:${ac(i)}">— ${q.a}</p>`;v.appendChild(qc);});};
+rPh();showTab("today");
+</script>
+</body>
+</html>
